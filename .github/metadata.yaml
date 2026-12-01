@@ -1,0 +1,9 @@
+description: "Extensions to Foundation types (dates, time intervals, collections) for Swift."
+topics:
+  - foundations
+  - extensions
+  - dates
+homepage: "https://rule.codes"
+readme:
+  family: E
+layer: molecules
