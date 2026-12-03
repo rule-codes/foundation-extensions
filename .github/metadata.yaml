@@ -7,4 +7,4 @@ homepage: "https://rule.codes"
 readme:
   family: E
 platforms: apple,linux,windows
-layer: molecules
+layer: compositions
