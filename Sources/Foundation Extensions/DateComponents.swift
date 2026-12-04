@@ -2,12 +2,19 @@ public import Foundation
 
 extension DateComponents {
 
-    public static let allComponents: [Calendar.Component] = [
+    /// The components the arithmetic below reads and writes: every component but the era, the calendar, the time
+    /// zone and the leap month.
+    public static let all: [Calendar.Component] = [
         .nanosecond, .second, .minute, .hour,
         .day, .month, .year, .yearForWeekOfYear,
         .weekOfYear, .weekday, .quarter, .weekdayOrdinal,
         .weekOfMonth,
     ]
+
+    @available(*, deprecated, renamed: "all")
+    public static var allComponents: [Calendar.Component] {
+        all
+    }
 }
 
 extension DateComponents {
@@ -19,7 +26,7 @@ extension DateComponents {
             return DateComponents()
         }
 
-        return calendar.dateComponents(Set(DateComponents.allComponents), from: now, to: finalDate)
+        return calendar.dateComponents(Set(DateComponents.all), from: now, to: finalDate)
     }
 
     public func subtracting(_ other: DateComponents, in calendar: Calendar, now: Date = Date()) -> DateComponents {
@@ -28,15 +35,15 @@ extension DateComponents {
         else {
             return DateComponents()
         }
-        return calendar.dateComponents(Set(DateComponents.allComponents), from: now, to: date2)
+        return calendar.dateComponents(Set(DateComponents.all), from: now, to: date2)
     }
 
-    public func multiplied(by factor: Int, in calendar: Calendar, now: Date = Date()) -> DateComponents {
+    public func multiplied(by factor: some BinaryInteger, in calendar: Calendar, now: Date = Date()) -> DateComponents {
         var result = DateComponents()
 
-        for component in DateComponents.allComponents {
+        for component in DateComponents.all {
             if let value = self.value(for: component) {
-                result.setValue(value * factor, for: component)
+                result.setValue(value * Int(factor), for: component)
             }
         }
 
@@ -44,12 +51,12 @@ extension DateComponents {
             return DateComponents()
         }
 
-        return calendar.dateComponents(Set(DateComponents.allComponents), from: now, to: finalDate)
+        return calendar.dateComponents(Set(DateComponents.all), from: now, to: finalDate)
     }
 
     public func negated() -> DateComponents {
         var result = self
-        for component in DateComponents.allComponents {
+        for component in DateComponents.all {
             if let value = self.value(for: component) {
                 result.setValue(-value, for: component)
             }

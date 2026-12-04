@@ -9,7 +9,7 @@ extension `Foundation Extensions Tests` {
     struct `Foundation Extensions` {
 
         @Test
-        func `The umbrella re-exports every type module`() {
+        func `One module holds every extension`() {
             #expect(DateComponents.zero == DateComponents())
             #expect(TimeInterval.minute == 60)
         }

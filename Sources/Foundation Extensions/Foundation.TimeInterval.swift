@@ -18,25 +18,34 @@ extension Foundation.TimeInterval {
 
     public var weeks: Foundation.TimeInterval { self * .week }
 
-    public var asMinutes: Double { self / .minute }
+    /// The interval as a number of `unit`s: `5400.measured(in: .hour)` is 1.5.
+    public func measured(in unit: Self) -> Double {
+        self / unit
+    }
 
-    public var asHours: Double { self / .hour }
+    @available(*, deprecated, message: "rewrite: measured(in: .minute)")
+    public var asMinutes: Double { measured(in: .minute) }
 
-    public var asDays: Double { self / .day }
+    @available(*, deprecated, message: "rewrite: measured(in: .hour)")
+    public var asHours: Double { measured(in: .hour) }
 
-    public var asWeeks: Double { self / .week }
+    @available(*, deprecated, message: "rewrite: measured(in: .day)")
+    public var asDays: Double { measured(in: .day) }
+
+    @available(*, deprecated, message: "rewrite: measured(in: .week)")
+    public var asWeeks: Double { measured(in: .week) }
 
     public var formattedDuration: String {
         return if self.magnitude < .minute {
             "\(Self.fixed(self, fractionDigits: 0))s"
         } else if self.magnitude < .hour {
-            "\(Self.fixed(self.asMinutes, fractionDigits: 0))m"
+            "\(Self.fixed(self.measured(in: .minute), fractionDigits: 0))m"
         } else if self.magnitude < .day {
-            "\(Self.fixed(self.asHours, fractionDigits: 1))h"
+            "\(Self.fixed(self.measured(in: .hour), fractionDigits: 1))h"
         } else if self.magnitude < .week {
-            "\(Self.fixed(self.asDays, fractionDigits: 1))d"
+            "\(Self.fixed(self.measured(in: .day), fractionDigits: 1))d"
         } else {
-            "\(Self.fixed(self.asWeeks, fractionDigits: 1))w"
+            "\(Self.fixed(self.measured(in: .week), fractionDigits: 1))w"
         }
     }
 

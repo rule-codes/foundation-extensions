@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import FoundationEssentials_Extensions
+@testable import Foundation_Extensions
 
 enum `Foundation DateComponents Extensions Tests` {}
 
@@ -28,14 +28,14 @@ extension `Foundation DateComponents Extensions Tests` {
 
         @Test
         func `subtracting removes a component set`() throws {
-            let difference = 2.weeksOfYear.subtracting(3.days, in: gregorian)
+            let difference = 2.component(.weekOfYear).subtracting(3.days, in: gregorian)
 
             #expect(difference.weekOfYear == 1)
             #expect(difference.day == 4)
 
-            let start = try #require(Date(year: 2025, month: 7, day: 1, in: gregorian))
+            let start = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 1), in: gregorian))
             let moved = try #require(start.adding(difference, in: gregorian))
-            #expect(start.daysBetween(moved, in: gregorian) == 11)
+            #expect(start.days(to: moved, in: gregorian) == 11)
         }
 
         @Test

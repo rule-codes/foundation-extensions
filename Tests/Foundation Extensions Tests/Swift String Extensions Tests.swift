@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import FoundationEssentials_Extensions
+@testable import Foundation_Extensions
 
 enum `Swift String Extensions Tests` {}
 

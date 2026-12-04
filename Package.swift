@@ -2,8 +2,6 @@
 
 import PackageDescription
 
-// Two halves mirroring swift-foundation's modules, and one umbrella that re-exports
-// both. Consumers pick the smaller half or the whole.
 let package = Package(
     name: "foundation-extensions",
     platforms: [
@@ -14,28 +12,10 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "FoundationEssentials Extensions", targets: ["FoundationEssentials Extensions"]),
-        .library(name: "FoundationInternationalization Extensions", targets: ["FoundationInternationalization Extensions"]),
-        .library(name: "Foundation Extensions", targets: ["Foundation Extensions"]),
+        .library(name: "Foundation Extensions", targets: ["Foundation Extensions"])
     ],
     targets: [
-        .target(name: "FoundationEssentials Extensions"),
-        .testTarget(
-            name: "FoundationEssentials Extensions Tests",
-            dependencies: [.target(name: "FoundationEssentials Extensions")]
-        ),
-        .target(name: "FoundationInternationalization Extensions"),
-        .testTarget(
-            name: "FoundationInternationalization Extensions Tests",
-            dependencies: [.target(name: "FoundationInternationalization Extensions")]
-        ),
-        .target(
-            name: "Foundation Extensions",
-            dependencies: [
-                .target(name: "FoundationEssentials Extensions"),
-                .target(name: "FoundationInternationalization Extensions"),
-            ]
-        ),
+        .target(name: "Foundation Extensions"),
         .testTarget(
             name: "Foundation Extensions Tests",
             dependencies: [.target(name: "Foundation Extensions")]

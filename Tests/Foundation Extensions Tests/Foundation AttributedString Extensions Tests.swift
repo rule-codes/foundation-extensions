@@ -3,7 +3,7 @@
     import Foundation
     import Testing
 
-    @testable import FoundationEssentials_Extensions
+    @testable import Foundation_Extensions
 
     enum `Foundation AttributedString Extensions Tests` {}
 

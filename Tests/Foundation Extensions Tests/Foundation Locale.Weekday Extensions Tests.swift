@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import FoundationInternationalization_Extensions
+@testable import Foundation_Extensions
 
 enum `FoundationInternationalization Extensions Tests` {}
 

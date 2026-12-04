@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import FoundationEssentials_Extensions
+@testable import Foundation_Extensions
 
 enum `Foundation TimeInterval Extensions Tests` {}
 
@@ -12,7 +12,7 @@ extension `Foundation TimeInterval Extensions Tests` {
         @Test
         func `Units multiply and divide`() {
             #expect(TimeInterval(2).hours == 7200)
-            #expect(TimeInterval.week.asDays == 7)
+            #expect(TimeInterval.week.measured(in: .day) == 7)
         }
 
         @Test
