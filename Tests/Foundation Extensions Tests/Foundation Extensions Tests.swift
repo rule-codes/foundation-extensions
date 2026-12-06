@@ -1,5 +1,5 @@
 import Foundation
-import Foundation_Extensions_Foundation_Integration
+import Foundation_Extensions
 import Testing
 
 enum `Foundation Extensions Tests` {}
@@ -9,7 +9,7 @@ extension `Foundation Extensions Tests` {
     struct `Foundation Extensions` {
 
         @Test
-        func `The integration module holds the Foundation extensions`() {
+        func `One module holds every extension`() {
             #expect(DateComponents.zero == DateComponents())
             #expect(TimeInterval.minute == 60)
         }

@@ -3,4 +3,3 @@ builder:
   configs:
   - documentation_targets:
     - Foundation Extensions
-    - Foundation Extensions Foundation Integration
