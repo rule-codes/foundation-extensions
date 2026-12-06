@@ -39,30 +39,9 @@ extension Int {
 
     public var weekdays: DateComponents { weekday }
 
-    @available(*, deprecated, message: "rewrite: component(.weekdayOrdinal)")
-    public var weekdayOrdinal: DateComponents { component(.weekdayOrdinal) }
-
-    @available(*, deprecated, message: "rewrite: component(.weekdayOrdinal)")
-    public var weekdaysOrdinal: DateComponents { component(.weekdayOrdinal) }
-
     public var quarter: DateComponents { DateComponents(quarter: self) }
 
     public var quarters: DateComponents { quarter }
-
-    @available(*, deprecated, message: "rewrite: component(.weekOfMonth)")
-    public var weekOfMonth: DateComponents { component(.weekOfMonth) }
-
-    @available(*, deprecated, message: "rewrite: component(.weekOfMonth)")
-    public var weeksOfMonth: DateComponents { component(.weekOfMonth) }
-
-    @available(*, deprecated, message: "rewrite: component(.weekOfYear)")
-    public var weekOfYear: DateComponents { component(.weekOfYear) }
-
-    @available(*, deprecated, message: "rewrite: component(.weekOfYear)")
-    public var weeksOfYear: DateComponents { component(.weekOfYear) }
-
-    @available(*, deprecated, message: "rewrite: component(.yearForWeekOfYear)")
-    public var yearForWeekOfYear: DateComponents { component(.yearForWeekOfYear) }
 
     public var nanosecond: DateComponents { DateComponents(nanosecond: self) }
 

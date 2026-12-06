@@ -10,11 +10,6 @@ extension DateComponents {
         .weekOfYear, .weekday, .quarter, .weekdayOrdinal,
         .weekOfMonth,
     ]
-
-    @available(*, deprecated, renamed: "all")
-    public static var allComponents: [Calendar.Component] {
-        all
-    }
 }
 
 extension DateComponents {

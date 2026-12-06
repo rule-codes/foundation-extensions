@@ -94,88 +94,6 @@ extension Date {
     public func component(_ component: Calendar.Component, in calendar: Calendar) -> Int {
         calendar.component(component, from: self)
     }
-
-    @available(*, deprecated, message: "rewrite: component(.era, in: $0)")
-    public func era(in calendar: Calendar) -> Int {
-        component(.era, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: component(.year, in: $0)")
-    public func year(in calendar: Calendar) -> Int {
-        component(.year, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: component(.month, in: $0)")
-    public func month(in calendar: Calendar) -> Int {
-        component(.month, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: component(.day, in: $0)")
-    public func day(in calendar: Calendar) -> Int {
-        component(.day, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: component(.hour, in: $0)")
-    public func hour(in calendar: Calendar) -> Int {
-        component(.hour, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: component(.minute, in: $0)")
-    public func minute(in calendar: Calendar) -> Int {
-        component(.minute, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: component(.second, in: $0)")
-    public func second(in calendar: Calendar) -> Int {
-        component(.second, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: component(.weekday, in: $0)")
-    public func weekday(in calendar: Calendar) -> Int {
-        component(.weekday, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: component(.weekdayOrdinal, in: $0)")
-    public func weekdayOrdinal(in calendar: Calendar) -> Int {
-        component(.weekdayOrdinal, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: component(.quarter, in: $0)")
-    public func quarter(in calendar: Calendar) -> Int {
-        component(.quarter, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: component(.weekOfMonth, in: $0)")
-    public func weekOfMonth(in calendar: Calendar) -> Int {
-        component(.weekOfMonth, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: component(.weekOfYear, in: $0)")
-    public func weekOfYear(in calendar: Calendar) -> Int {
-        component(.weekOfYear, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: component(.yearForWeekOfYear, in: $0)")
-    public func yearForWeekOfYear(in calendar: Calendar) -> Int {
-        component(.yearForWeekOfYear, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: component(.nanosecond, in: $0)")
-    public func nanosecond(in calendar: Calendar) -> Int {
-        component(.nanosecond, in: calendar)
-    }
-
-    @available(macOS 14, iOS 17, tvOS 17, watchOS 10, *)
-    @available(*, deprecated, message: "rewrite: component(.isLeapMonth, in: $0)")
-    public func isLeapMonth(in calendar: Calendar) -> Int {
-        component(.isLeapMonth, in: calendar)
-    }
-
-    @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
-    @available(*, deprecated, message: "rewrite: component(.dayOfYear, in: $0)")
-    public func dayOfYear(in calendar: Calendar) -> Int {
-        component(.dayOfYear, in: calendar)
-    }
 }
 
 extension Date {
@@ -188,21 +106,6 @@ extension Date {
     /// in `direction`: `.forward` finds the first one after it, `.backward` the last one before it.
     public func workday(_ direction: Calendar.SearchDirection, in calendar: Calendar) -> Date? {
         Self.skippingWeekend(from: self, by: direction == .backward ? -1 : 1, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: adding(workdays: 1, in: $0)")
-    public func nextWeekday(in calendar: Calendar) -> Date? {
-        adding(workdays: 1, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: workday(.forward, in: $0)")
-    public func ifWeekendThenNextWorkday(in calendar: Calendar) -> Date? {
-        workday(.forward, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: workday(.backward, in: $0)")
-    public func ifWeekendThenPreviousWorkday(in calendar: Calendar) -> Date? {
-        workday(.backward, in: calendar)
     }
 
     private static func skippingWeekend(from date: Date, by step: Int, in calendar: Calendar) -> Date? {
@@ -234,11 +137,6 @@ extension Date {
         calendar.dateComponents([.day], from: calendar.startOfDay(for: self), to: calendar.startOfDay(for: date)).day
     }
 
-    @available(*, deprecated, renamed: "days(to:in:)")
-    public func daysBetween(_ date: Date, in calendar: Calendar) -> Int? {
-        days(to: date, in: calendar)
-    }
-
     /// The moment `workdays` workdays later, or earlier when `workdays` is negative; weekend days are not counted.
     public func adding(workdays: Int, in calendar: Calendar) -> Date? {
         guard workdays != 0 else { return self }
@@ -246,11 +144,6 @@ extension Date {
         return calendar.date(byAdding: .day, value: step, to: self).flatMap { next in
             next.adding(workdays: workdays - (calendar.isDateInWeekend(next) ? 0 : step), in: calendar)
         }
-    }
-
-    @available(*, deprecated, renamed: "adding(workdays:in:)")
-    public func addingBusinessDays(_ businessDays: Int, in calendar: Calendar) -> Date? {
-        adding(workdays: businessDays, in: calendar)
     }
 }
 
@@ -266,51 +159,6 @@ extension Date {
     /// would leave every sub-second stamp in that final second belonging to no day.
     public func end(of component: Calendar.Component, in calendar: Calendar) -> Date? {
         calendar.dateInterval(of: component, for: self)?.end
-    }
-
-    @available(*, deprecated, message: "rewrite: start(of: .month, in: $0)")
-    public func firstDayOfMonth(in calendar: Calendar) -> Date? {
-        start(of: .month, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: start(of: .day, in: $0)")
-    public func startOfDay(in calendar: Calendar) -> Date {
-        calendar.startOfDay(for: self)
-    }
-
-    @available(*, deprecated, message: "rewrite: end(of: .day, in: $0)")
-    public func endOfDay(in calendar: Calendar) -> Date? {
-        end(of: .day, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: start(of: .weekOfYear, in: $0)")
-    public func startOfWeek(in calendar: Calendar) -> Date? {
-        start(of: .weekOfYear, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: end(of: .weekOfYear, in: $0)")
-    public func endOfWeek(in calendar: Calendar) -> Date? {
-        end(of: .weekOfYear, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: start(of: .month, in: $0)")
-    public func startOfMonth(in calendar: Calendar) -> Date? {
-        start(of: .month, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: end(of: .month, in: $0)")
-    public func endOfMonth(in calendar: Calendar) -> Date? {
-        end(of: .month, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: start(of: .year, in: $0)")
-    public func startOfYear(in calendar: Calendar) -> Date? {
-        start(of: .year, in: calendar)
-    }
-
-    @available(*, deprecated, message: "rewrite: end(of: .year, in: $0)")
-    public func endOfYear(in calendar: Calendar) -> Date? {
-        end(of: .year, in: calendar)
     }
 }
 
@@ -359,11 +207,6 @@ extension Date {
         return "just now"
     }
 
-    @available(*, deprecated, renamed: "ago(_:in:)")
-    public func timeAgoSince(_ date: Date = Date(), in calendar: Calendar) -> String {
-        ago(date, in: calendar)
-    }
-
     /// How long after `date` this moment is, in English: "in 3 days", "now".
     public func until(_ date: Date = Date(), in calendar: Calendar) -> String {
         let components = calendar.dateComponents(
@@ -403,11 +246,6 @@ extension Date {
         return "now"
     }
 
-    @available(*, deprecated, renamed: "until(_:in:)")
-    public func timeUntil(_ date: Date = Date(), in calendar: Calendar) -> String {
-        until(date, in: calendar)
-    }
-
     /// The moment relative to `now`, in English: "now", "yesterday", "tomorrow", "3 days ago", "in 2 hours".
     public func relative(in calendar: Calendar, now: Date = Date()) -> String {
         if self.isToday(in: calendar) {
@@ -427,11 +265,6 @@ extension Date {
         } else {
             self.until(now, in: calendar)
         }
-    }
-
-    @available(*, deprecated, renamed: "relative(in:now:)")
-    public func relativeFormatted(in calendar: Calendar, now: Date = Date()) -> String {
-        relative(in: calendar, now: now)
     }
 }
 

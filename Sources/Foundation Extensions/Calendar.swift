@@ -43,19 +43,9 @@ extension Calendar {
         calendar.nextDate(after: date, matching: DateComponents(minute: 0), matchingPolicy: .nextTime)
     }
 
-    @available(*, deprecated, renamed: "hour(after:in:)")
-    public static func nextHour(after date: Date, in calendar: Calendar) -> Date? {
-        hour(after: date, in: calendar)
-    }
-
     /// The first instant of the hour that follows the moment: 09:20 gives 10:00, and so does 09:00.
     public func hour(after date: Date) -> Date? {
         Self.hour(after: date, in: self)
-    }
-
-    @available(*, deprecated, renamed: "hour(after:)")
-    public func nextHour(after date: Date) -> Date? {
-        hour(after: date)
     }
 }
 

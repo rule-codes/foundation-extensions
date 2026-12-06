@@ -23,18 +23,6 @@ extension Foundation.TimeInterval {
         self / unit
     }
 
-    @available(*, deprecated, message: "rewrite: measured(in: .minute)")
-    public var asMinutes: Double { measured(in: .minute) }
-
-    @available(*, deprecated, message: "rewrite: measured(in: .hour)")
-    public var asHours: Double { measured(in: .hour) }
-
-    @available(*, deprecated, message: "rewrite: measured(in: .day)")
-    public var asDays: Double { measured(in: .day) }
-
-    @available(*, deprecated, message: "rewrite: measured(in: .week)")
-    public var asWeeks: Double { measured(in: .week) }
-
     public var formattedDuration: String {
         return if self.magnitude < .minute {
             "\(Self.fixed(self, fractionDigits: 0))s"
