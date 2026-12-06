@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Foundation_Extensions
+@testable import Foundation_Extensions_Foundation_Integration
 
 let gregorian: Calendar = {
     var calendar = Calendar(identifier: .gregorian)
@@ -30,21 +30,21 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
                 Date(exactly: DateComponents(year: 2025, month: 7, day: 26, hour: 15, minute: 30, second: 45), in: gregorian)
             )
 
-            #expect(date.component(.year, in: gregorian) == 2025)
-            #expect(date.component(.month, in: gregorian) == 7)
-            #expect(date.component(.day, in: gregorian) == 26)
-            #expect(date.component(.hour, in: gregorian) == 15)
-            #expect(date.component(.minute, in: gregorian) == 30)
-            #expect(date.component(.second, in: gregorian) == 45)
+            #expect(gregorian.component(.year, from: date) == 2025)
+            #expect(gregorian.component(.month, from: date) == 7)
+            #expect(gregorian.component(.day, from: date) == 26)
+            #expect(gregorian.component(.hour, from: date) == 15)
+            #expect(gregorian.component(.minute, from: date) == 30)
+            #expect(gregorian.component(.second, from: date) == 45)
         }
 
         @Test
         func `Time components default to the start of the day`() throws {
             let date = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 26), in: gregorian))
 
-            #expect(date.component(.hour, in: gregorian) == 0)
-            #expect(date.component(.minute, in: gregorian) == 0)
-            #expect(date.component(.second, in: gregorian) == 0)
+            #expect(gregorian.component(.hour, from: date) == 0)
+            #expect(gregorian.component(.minute, from: date) == 0)
+            #expect(gregorian.component(.second, from: date) == 0)
         }
 
         @Test
@@ -78,7 +78,7 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
             let date = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 26), in: gregorian))
             let later = try #require(date.adding(1.day, in: gregorian))
 
-            #expect(later.component(.day, in: gregorian) == 27)
+            #expect(gregorian.component(.day, from: later) == 27)
         }
 
         @Test
@@ -86,7 +86,7 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
             let date = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 26), in: gregorian))
             let earlier = try #require(date.subtracting(1.day, in: gregorian))
 
-            #expect(earlier.component(.day, in: gregorian) == 25)
+            #expect(gregorian.component(.day, from: earlier) == 25)
         }
 
         @Test
@@ -94,8 +94,8 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
             let december = try #require(Date(exactly: DateComponents(year: 2025, month: 12, day: 15), in: gregorian))
             let january = try #require(december.adding(1.month, in: gregorian))
 
-            #expect(january.component(.year, in: gregorian) == 2026)
-            #expect(january.component(.month, in: gregorian) == 1)
+            #expect(gregorian.component(.year, from: january) == 2026)
+            #expect(gregorian.component(.month, from: january) == 1)
         }
     }
 
@@ -130,22 +130,22 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
         func `Weekday reflects the fixed calendar`() throws {
 
             let saturday = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 26), in: gregorian))
-            #expect(saturday.component(.weekday, in: gregorian) == 7)
+            #expect(gregorian.component(.weekday, from: saturday) == 7)
 
             let monday = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 28), in: gregorian))
-            #expect(monday.component(.weekday, in: gregorian) == 2)
+            #expect(gregorian.component(.weekday, from: monday) == 2)
         }
 
         @Test
         func `Quarter follows the month`() throws {
             let july = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 26), in: gregorian))
-            #expect(july.component(.quarter, in: gregorian) == 3)
+            #expect(gregorian.component(.quarter, from: july) == 3)
         }
 
         @Test
         func `Era is the common era`() throws {
             let date = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 26), in: gregorian))
-            #expect(date.component(.era, in: gregorian) == 1)
+            #expect(gregorian.component(.era, from: date) == 1)
         }
     }
 
@@ -197,10 +197,10 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
         func `First and last day of month`() throws {
             let date = try #require(Date(exactly: DateComponents(year: 2025, month: 2, day: 10), in: gregorian))
 
-            #expect(date.start(of: .month, in: gregorian)?.component(.day, in: gregorian) == 1)
+            #expect(date.start(of: .month, in: gregorian).map { gregorian.component(.day, from: $0) } == 1)
 
             let lastDay = date.end(of: .month, in: gregorian).flatMap { gregorian.date(byAdding: .day, value: -1, to: $0) }
-            #expect(lastDay?.component(.day, in: gregorian) == 28)
+            #expect(lastDay.map { gregorian.component(.day, from: $0) } == 28)
         }
 
         @Test
@@ -217,12 +217,12 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
             let saturday = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 26), in: gregorian))
 
             let start = try #require(saturday.start(of: .weekOfYear, in: gregorian))
-            #expect(start.component(.weekday, in: gregorian) == gregorian.firstWeekday)
+            #expect(gregorian.component(.weekday, from: start) == gregorian.firstWeekday)
             #expect(start <= saturday)
 
             let end = try #require(saturday.end(of: .weekOfYear, in: gregorian))
             #expect(end > saturday)
-            #expect(end.days(to: start, in: gregorian) == -7)
+            #expect(end.days(to: start, in: gregorian).day == -7)
             #expect(gregorian.week(containing: saturday) == start..<end)
         }
     }
@@ -235,7 +235,7 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
             let monday = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 28), in: gregorian))
             let wednesday = try #require(monday.next(.wednesday, in: gregorian))
 
-            #expect(wednesday.component(.weekday, in: gregorian) == 4)
+            #expect(gregorian.component(.weekday, from: wednesday) == 4)
             #expect(wednesday > monday)
         }
 
@@ -244,7 +244,7 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
             let friday = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 25), in: gregorian))
             let wednesday = try #require(friday.previous(.wednesday, in: gregorian))
 
-            #expect(wednesday.component(.weekday, in: gregorian) == 4)
+            #expect(gregorian.component(.weekday, from: wednesday) == 4)
             #expect(wednesday < friday)
         }
     }
@@ -266,7 +266,7 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
             let saturday = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 26), in: gregorian))
             let workday = try #require(saturday.workday(.forward, in: gregorian))
 
-            #expect(workday.component(.day, in: gregorian) == 28)
+            #expect(gregorian.component(.day, from: workday) == 28)
             #expect(!workday.isWeekend(in: gregorian))
         }
 
@@ -275,7 +275,7 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
             let saturday = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 26), in: gregorian))
             let workday = try #require(saturday.workday(.backward, in: gregorian))
 
-            #expect(workday.component(.day, in: gregorian) == 25)
+            #expect(gregorian.component(.day, from: workday) == 25)
             #expect(!workday.isWeekend(in: gregorian))
         }
 
@@ -292,9 +292,9 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
             let start = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 26), in: gregorian))
             let end = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 28), in: gregorian))
 
-            #expect(start.days(to: end, in: gregorian) == 2)
-            #expect(end.days(to: start, in: gregorian) == -2)
-            #expect(start.days(to: start, in: gregorian) == 0)
+            #expect(start.days(to: end, in: gregorian).day == 2)
+            #expect(end.days(to: start, in: gregorian).day == -2)
+            #expect(start.days(to: start, in: gregorian).day == 0)
         }
 
         @Test
@@ -302,7 +302,7 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
             let friday = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 25), in: gregorian))
             let nextBusinessDay = try #require(friday.adding(workdays: 1, in: gregorian))
 
-            #expect(nextBusinessDay.component(.day, in: gregorian) == 28)
+            #expect(gregorian.component(.day, from: nextBusinessDay) == 28)
         }
 
         @Test
@@ -310,7 +310,7 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
             let monday = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 28), in: gregorian))
             let previousBusinessDay = try #require(monday.adding(workdays: -1, in: gregorian))
 
-            #expect(previousBusinessDay.component(.day, in: gregorian) == 25)
+            #expect(gregorian.component(.day, from: previousBusinessDay) == 25)
         }
     }
 
@@ -322,7 +322,7 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
             let birth = try #require(Date(exactly: DateComponents(year: 2000, month: 1, day: 1), in: gregorian))
             let reference = try #require(Date(exactly: DateComponents(year: 2025, month: 1, day: 1), in: gregorian))
 
-            #expect(birth.age(at: reference, in: gregorian) == 25)
+            #expect(birth.age(at: reference, in: gregorian).year == 25)
         }
 
         @Test

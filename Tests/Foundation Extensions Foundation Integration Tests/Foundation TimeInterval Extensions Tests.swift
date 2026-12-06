@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Foundation_Extensions
+@testable import Foundation_Extensions_Foundation_Integration
 
 enum `Foundation TimeInterval Extensions Tests` {}
 

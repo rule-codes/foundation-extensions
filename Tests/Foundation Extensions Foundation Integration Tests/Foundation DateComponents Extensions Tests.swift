@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-@testable import Foundation_Extensions
+@testable import Foundation_Extensions_Foundation_Integration
 
 enum `Foundation DateComponents Extensions Tests` {}
 
@@ -35,7 +35,7 @@ extension `Foundation DateComponents Extensions Tests` {
 
             let start = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 1), in: gregorian))
             let moved = try #require(start.adding(difference, in: gregorian))
-            #expect(start.days(to: moved, in: gregorian) == 11)
+            #expect(start.days(to: moved, in: gregorian).day == 11)
         }
 
         @Test

@@ -12,13 +12,22 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "Foundation Extensions", targets: ["Foundation Extensions"])
+        .library(name: "Foundation Extensions", targets: ["Foundation Extensions"]),
+        .library(
+            name: "Foundation Extensions Foundation Integration",
+            targets: ["Foundation Extensions Foundation Integration"]
+        ),
     ],
     targets: [
         .target(name: "Foundation Extensions"),
+        .target(name: "Foundation Extensions Foundation Integration"),
         .testTarget(
             name: "Foundation Extensions Tests",
             dependencies: [.target(name: "Foundation Extensions")]
+        ),
+        .testTarget(
+            name: "Foundation Extensions Foundation Integration Tests",
+            dependencies: [.target(name: "Foundation Extensions Foundation Integration")]
         ),
     ],
     swiftLanguageModes: [.v6]

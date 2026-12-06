@@ -1,4 +1,3 @@
-import Foundation
 import Testing
 
 @testable import Foundation_Extensions
@@ -12,8 +11,9 @@ extension `Swift String Extensions Tests` {
         @Test
         func `trimmed drops surrounding whitespace and newlines`() {
             #expect("  call \n".trimmed == "call")
-            #expect(String.trimmed("\t\n ") == "")
+            #expect(String.trimmed("\t\n ").isEmpty)
             #expect("a b".trimmed == "a b")
+            #expect("\u{00A0}\u{2028}call\u{0085}".trimmed == "call")
         }
     }
 }

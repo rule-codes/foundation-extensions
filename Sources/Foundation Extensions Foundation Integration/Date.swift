@@ -90,14 +90,6 @@ extension Date {
 
 extension Date {
 
-    /// The value of one component of the moment in `calendar`, as Foundation's `Calendar.component(_:from:)` gives it.
-    public func component(_ component: Calendar.Component, in calendar: Calendar) -> Int {
-        calendar.component(component, from: self)
-    }
-}
-
-extension Date {
-
     public func isWeekend(in calendar: Calendar) -> Bool {
         calendar.isDateInWeekend(self)
     }
@@ -132,17 +124,22 @@ extension Date {
 
 extension Date {
 
-    /// The calendar days from the day of this moment to the day of `date`: negative when `date` is earlier.
-    public func days(to date: Date, in calendar: Calendar) -> Int? {
-        calendar.dateComponents([.day], from: calendar.startOfDay(for: self), to: calendar.startOfDay(for: date)).day
+    /// The calendar days from the day of this moment to the day of `date`, as the components' `day`:
+    /// negative when `date` is earlier.
+    public func days(to date: Date, in calendar: Calendar) -> DateComponents {
+        calendar.dateComponents([.day], from: calendar.startOfDay(for: self), to: calendar.startOfDay(for: date))
     }
 
     /// The moment `workdays` workdays later, or earlier when `workdays` is negative; weekend days are not counted.
-    public func adding(workdays: Int, in calendar: Calendar) -> Date? {
-        guard workdays != 0 else { return self }
+    public func adding(workdays: some BinaryInteger, in calendar: Calendar) -> Date? {
+        Self.adding(workdays: Int(workdays), to: self, in: calendar)
+    }
+
+    private static func adding(workdays: Int, to date: Date, in calendar: Calendar) -> Date? {
+        guard workdays != 0 else { return date }
         let step = workdays.signum()
-        return calendar.date(byAdding: .day, value: step, to: self).flatMap { next in
-            next.adding(workdays: workdays - (calendar.isDateInWeekend(next) ? 0 : step), in: calendar)
+        return calendar.date(byAdding: .day, value: step, to: date).flatMap { next in
+            adding(workdays: workdays - (calendar.isDateInWeekend(next) ? 0 : step), to: next, in: calendar)
         }
     }
 }
@@ -164,8 +161,9 @@ extension Date {
 
 extension Date {
 
-    public func age(at referenceDate: Date = Date(), in calendar: Calendar) -> Int? {
-        calendar.dateComponents([.year], from: self, to: referenceDate).year
+    /// The whole years from this moment to `referenceDate`, as the components' `year`.
+    public func age(at referenceDate: Date = Date(), in calendar: Calendar) -> DateComponents {
+        calendar.dateComponents([.year], from: self, to: referenceDate)
     }
 
     /// How long before `date` this moment is, in English: "3 days ago", "just now".
