@@ -260,14 +260,3 @@ extension Date {
         }
     }
 }
-
-extension Date {
-
-    /// The moment written with the `DateFormatter` pattern `pattern`, such as `yyyy-MM-dd`, in the formatter's default
-    /// locale and time zone.
-    public func formatted(pattern: String) -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = pattern
-        return formatter.string(from: self)
-    }
-}
