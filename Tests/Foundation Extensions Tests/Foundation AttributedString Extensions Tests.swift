@@ -25,6 +25,13 @@
                 #expect(String(marked.characters) == "a x and y")
                 #expect(marked.runs.filter { $0.inlinePresentationIntent == .stronglyEmphasized }.map { String(marked[$0.range].characters) } == ["x", "y"])
             }
+
+            @Test
+            func `Highlighting keeps the text after a close that has no open before it`() {
+                let marked = AttributedString(highlighting: "a] b [c] d", open: "[", close: "]")
+                #expect(String(marked.characters) == "a b c d")
+                #expect(marked.runs.filter { $0.inlinePresentationIntent == .stronglyEmphasized }.map { String(marked[$0.range].characters) } == ["c"])
+            }
         }
     }
 

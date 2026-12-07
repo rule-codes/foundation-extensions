@@ -22,7 +22,10 @@
         func `Foundation.Data.append(_:encoding:) makes no allocation`() {
             Self.record("Foundation.Data.append(_:encoding:)", expected: 0) {
                 var data = Data()
-                try? data.append(Self.text, encoding: .utf8)
+                do throws(CocoaError) {
+                    try data.append(Self.text, encoding: .utf8)
+                } catch {
+                }
                 Benchmark.consume(data)
             }
         }
