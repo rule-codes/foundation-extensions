@@ -4,7 +4,7 @@ extension DateComponents {
 
     /// The components the arithmetic below reads and writes: every component but the era, the calendar, the time
     /// zone and the leap month.
-    public static let all: [Calendar.Component] = [
+    public static let all: Set<Calendar.Component> = [
         .nanosecond, .second, .minute, .hour,
         .day, .month, .year, .yearForWeekOfYear,
         .weekOfYear, .weekday, .quarter, .weekdayOrdinal,
@@ -21,7 +21,7 @@ extension DateComponents {
             return DateComponents()
         }
 
-        return calendar.dateComponents(Set(DateComponents.all), from: now, to: finalDate)
+        return calendar.dateComponents(DateComponents.all, from: now, to: finalDate)
     }
 
     public func subtracting(_ other: DateComponents, in calendar: Calendar, now: Date = Date()) -> DateComponents {
@@ -30,7 +30,7 @@ extension DateComponents {
         else {
             return DateComponents()
         }
-        return calendar.dateComponents(Set(DateComponents.all), from: now, to: date2)
+        return calendar.dateComponents(DateComponents.all, from: now, to: date2)
     }
 
     public func multiplied(by factor: some BinaryInteger, in calendar: Calendar, now: Date = Date()) -> DateComponents {
@@ -46,7 +46,7 @@ extension DateComponents {
             return DateComponents()
         }
 
-        return calendar.dateComponents(Set(DateComponents.all), from: now, to: finalDate)
+        return calendar.dateComponents(DateComponents.all, from: now, to: finalDate)
     }
 
     public func negated() -> DateComponents {
@@ -90,28 +90,22 @@ extension DateComponents {
 
         guard let date = calendar.date(from: self) else { return false }
 
-        let suppliedFields: [(Calendar.Component, Int?)] = [
-            (.era, self.era),
-            (.year, self.year),
-            (.month, self.month),
-            (.day, self.day),
-            (.hour, self.hour),
-            (.minute, self.minute),
-            (.second, self.second),
-            (.weekday, self.weekday),
-            (.weekdayOrdinal, self.weekdayOrdinal),
-            (.weekOfMonth, self.weekOfMonth),
-            (.weekOfYear, self.weekOfYear),
-            (.yearForWeekOfYear, self.yearForWeekOfYear),
-        ]
+        return self.agrees(with: date, in: calendar)
+    }
+}
 
-        for (component, supplied) in suppliedFields {
-            guard let supplied else { continue }
-            guard calendar.component(component, from: date) == supplied else {
-                return false
-            }
+
+extension DateComponents {
+
+    /// Whether every component these components hold is the one `date` has in `calendar`.
+    func agrees(with date: Date, in calendar: Calendar) -> Bool {
+        func agrees(_ component: Calendar.Component, _ supplied: Int?) -> Bool {
+            supplied.map { calendar.component(component, from: date) == $0 } ?? true
         }
-
-        return true
+        return agrees(.era, self.era) && agrees(.year, self.year) && agrees(.month, self.month)
+            && agrees(.day, self.day) && agrees(.hour, self.hour) && agrees(.minute, self.minute)
+            && agrees(.second, self.second) && agrees(.weekday, self.weekday)
+            && agrees(.weekdayOrdinal, self.weekdayOrdinal) && agrees(.weekOfMonth, self.weekOfMonth)
+            && agrees(.weekOfYear, self.weekOfYear) && agrees(.yearForWeekOfYear, self.yearForWeekOfYear)
     }
 }

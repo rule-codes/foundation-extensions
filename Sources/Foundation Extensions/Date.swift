@@ -14,25 +14,7 @@ extension Date {
 
         guard let date = calendar.date(from: components) else { return nil }
 
-        let suppliedFields: [(Calendar.Component, Int?)] = [
-            (.era, components.era),
-            (.year, components.year),
-            (.month, components.month),
-            (.day, components.day),
-            (.hour, components.hour),
-            (.minute, components.minute),
-            (.second, components.second),
-            (.weekday, components.weekday),
-            (.weekdayOrdinal, components.weekdayOrdinal),
-            (.weekOfMonth, components.weekOfMonth),
-            (.weekOfYear, components.weekOfYear),
-            (.yearForWeekOfYear, components.yearForWeekOfYear),
-        ]
-
-        for (component, supplied) in suppliedFields {
-            guard let supplied else { continue }
-            guard calendar.component(component, from: date) == supplied else { return nil }
-        }
+        guard components.agrees(with: date, in: calendar) else { return nil }
 
         self = date
     }
@@ -76,15 +58,20 @@ extension Date {
     }
 
     public func isThisWeek(in calendar: Calendar) -> Bool {
-        calendar.isDate(self, equalTo: Date(), toGranularity: .weekOfYear)
+        self.isIn(.weekOfYear, containing: Date(), in: calendar)
     }
 
     public func isThisMonth(in calendar: Calendar) -> Bool {
-        calendar.isDate(self, equalTo: Date(), toGranularity: .month)
+        self.isIn(.month, containing: Date(), in: calendar)
     }
 
     public func isThisYear(in calendar: Calendar) -> Bool {
-        calendar.isDate(self, equalTo: Date(), toGranularity: .year)
+        self.isIn(.year, containing: Date(), in: calendar)
+    }
+
+    /// Whether the moment falls in the `component` period that holds `date`.
+    private func isIn(_ component: Calendar.Component, containing date: Date, in calendar: Calendar) -> Bool {
+        calendar.dateInterval(of: component, for: date).map { $0.start <= self && self < $0.end } ?? false
     }
 }
 
@@ -127,7 +114,7 @@ extension Date {
     /// The calendar days from the day of this moment to the day of `date`, as the components' `day`:
     /// negative when `date` is earlier.
     public func days(to date: Date, in calendar: Calendar) -> DateComponents {
-        calendar.dateComponents([.day], from: calendar.startOfDay(for: self), to: calendar.startOfDay(for: date))
+        calendar.dateComponents(Self.day, from: calendar.startOfDay(for: self), to: calendar.startOfDay(for: date))
     }
 
     /// The moment `workdays` workdays later, or earlier when `workdays` is negative; weekend days are not counted.
@@ -161,15 +148,23 @@ extension Date {
 
 extension Date {
 
+    private static let day: Set<Calendar.Component> = [.day]
+    private static let year: Set<Calendar.Component> = [.year]
+    /// The components `ago(_:in:)` and `until(_:in:)` read, largest first.
+    private static let span: Set<Calendar.Component> = [.year, .month, .weekOfYear, .day, .hour, .minute, .second]
+}
+
+extension Date {
+
     /// The whole years from this moment to `referenceDate`, as the components' `year`.
     public func age(at referenceDate: Date = Date(), in calendar: Calendar) -> DateComponents {
-        calendar.dateComponents([.year], from: self, to: referenceDate)
+        calendar.dateComponents(Self.year, from: self, to: referenceDate)
     }
 
     /// How long before `date` this moment is, in English: "3 days ago", "just now".
     public func ago(_ date: Date = Date(), in calendar: Calendar) -> String {
         let components = calendar.dateComponents(
-            [.year, .month, .weekOfYear, .day, .hour, .minute, .second],
+            Self.span,
             from: self,
             to: date
         )
@@ -208,7 +203,7 @@ extension Date {
     /// How long after `date` this moment is, in English: "in 3 days", "now".
     public func until(_ date: Date = Date(), in calendar: Calendar) -> String {
         let components = calendar.dateComponents(
-            [.year, .month, .weekOfYear, .day, .hour, .minute, .second],
+            Self.span,
             from: date,
             to: self
         )

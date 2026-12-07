@@ -53,8 +53,12 @@ extension Calendar {
 
     /// The moment on `day` at the hour and minute `time` has; seconds are dropped.
     public static func date(day: Date, time: Date, in calendar: Calendar) -> Date? {
-        let clock = calendar.dateComponents([.hour, .minute], from: time)
-        return calendar.date(bySettingHour: clock.hour ?? 0, minute: clock.minute ?? 0, second: 0, of: day)
+        calendar.date(
+            bySettingHour: calendar.component(.hour, from: time),
+            minute: calendar.component(.minute, from: time),
+            second: 0,
+            of: day
+        )
     }
 
     public func date(day: Date, time: Date) -> Date? {
