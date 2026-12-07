@@ -8,3 +8,4 @@ readme:
   family: E
 platforms: apple,linux,windows
 layer: compositions
+class: extensions
