@@ -1,6 +1,6 @@
 # foundation-extensions
 
-Use this package when your code already works in Foundation's `Foundation.Date` and `Foundation.Calendar` and you need calendar arithmetic, period bounds, weekday and business-day navigation, or short English duration and relative-time strings, with the calendar always passed explicitly rather than taken from the system's current calendar. Start from the extensions on `Foundation.Date`, `Foundation.Calendar` and `Foundation.DateComponents`, all in the one module `Foundation_Extensions`. Use the sibling swift-calendar-gregorian instead when you want Gregorian dates without Foundation. Use Foundation's own format styles when the output must be localized: every string produced here is fixed English.
+Use this package when your code already works in Foundation's `Foundation.Date` and `Foundation.Calendar` and you need calendar arithmetic, period bounds, weekday and business-day navigation, or short English duration and relative-time strings, with the calendar always passed explicitly rather than taken from the system's current calendar. Start from the extensions on `Foundation.Date`, `Foundation.Calendar` and `Foundation.DateComponents`, all in the one module `Foundation_Extensions`. Use the sibling Calendar Gregorian instead when you want Gregorian dates without Foundation. Use Foundation's own format styles when the output must be localized: every string produced here is fixed English.
 
 ## Laws
 
