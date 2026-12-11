@@ -172,7 +172,6 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
         func `Day is bounded by the calendar it is asked in`() throws {
             var tokyo = gregorian
             tokyo.timeZone = TimeZone(identifier: "Asia/Tokyo")!
-            // 2009-02-13 23:31:30 UTC is already the 14th in Tokyo.
             let moment = Date(timeIntervalSince1970: 1_234_567_890)
 
             let day = try #require(gregorian.day(containing: moment))

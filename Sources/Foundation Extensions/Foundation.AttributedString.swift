@@ -9,9 +9,6 @@
             }
         }
 
-        /// The text without its markers, with each stretch from `open` to the next `close` strongly emphasized. A
-        /// `close` with no `open` before it is dropped; an `open` with no `close` after it emphasizes up to the next
-        /// `open` or the end.
         public init(highlighting text: String, open: String, close: String) {
             var plain = ""
             plain.reserveCapacity(text.utf8.count)
@@ -28,7 +25,6 @@
             self = marked
         }
 
-        /// Calls `body` with each stretch of `text` between markers, in order, and whether it is emphasized.
         private static func segments(
             of text: String,
             open: String,

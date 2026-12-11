@@ -2,8 +2,6 @@ public import Foundation
 
 extension Date {
 
-    /// The moment the components name in `calendar`, or none when a component is out of its range or the calendar
-    /// would move it: February 30 is no day, where `Calendar.date(from:)` reads it as March 2.
     public init?(exactly components: DateComponents, in calendar: Calendar) {
         guard components.isValid else { return nil }
 
@@ -69,7 +67,6 @@ extension Date {
         self.isIn(.year, containing: Date(), in: calendar)
     }
 
-    /// Whether the moment falls in the `component` period that holds `date`.
     private func isIn(_ component: Calendar.Component, containing date: Date, in calendar: Calendar) -> Bool {
         calendar.dateInterval(of: component, for: date).map { $0.start <= self && self < $0.end } ?? false
     }
@@ -81,8 +78,6 @@ extension Date {
         calendar.isDateInWeekend(self)
     }
 
-    /// The moment itself when it falls on a workday, a day outside the calendar's weekend, else the nearest workday
-    /// in `direction`: `.forward` finds the first one after it, `.backward` the last one before it.
     public func workday(_ direction: Calendar.SearchDirection, in calendar: Calendar) -> Date? {
         Self.skippingWeekend(from: self, by: direction == .backward ? -1 : 1, in: calendar)
     }
@@ -95,12 +90,10 @@ extension Date {
 
 extension Date {
 
-    /// The first instant of the next `weekday` strictly after the moment.
     public func next(_ weekday: Locale.Weekday, in calendar: Calendar) -> Date? {
         Calendar.next(weekday, after: self, in: calendar)
     }
 
-    /// The first instant of the last `weekday` strictly before the day of the moment.
     public func previous(_ weekday: Locale.Weekday, in calendar: Calendar) -> Date? {
         guard let number = weekday.number else { return nil }
         return calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: self)).flatMap {
@@ -111,13 +104,10 @@ extension Date {
 
 extension Date {
 
-    /// The calendar days from the day of this moment to the day of `date`, as the components' `day`:
-    /// negative when `date` is earlier.
     public func days(to date: Date, in calendar: Calendar) -> DateComponents {
         calendar.dateComponents(Self.day, from: calendar.startOfDay(for: self), to: calendar.startOfDay(for: date))
     }
 
-    /// The moment `workdays` workdays later, or earlier when `workdays` is negative; weekend days are not counted.
     public func adding(workdays: some BinaryInteger, in calendar: Calendar) -> Date? {
         Self.adding(workdays: Int(workdays), to: self, in: calendar)
     }
@@ -133,14 +123,10 @@ extension Date {
 
 extension Date {
 
-    /// The first instant of the `component` period the moment falls in: its day, week, month or year.
     public func start(of component: Calendar.Component, in calendar: Calendar) -> Date? {
         calendar.dateInterval(of: component, for: self)?.start
     }
 
-    /// The first instant of the following `component` period: the exclusive end of this one. `Date` is
-    /// continuous, so a period has no last instant; a bound one second before midnight
-    /// would leave every sub-second stamp in that final second belonging to no day.
     public func end(of component: Calendar.Component, in calendar: Calendar) -> Date? {
         calendar.dateInterval(of: component, for: self)?.end
     }
@@ -150,18 +136,15 @@ extension Date {
 
     private static let day: Set<Calendar.Component> = [.day]
     private static let year: Set<Calendar.Component> = [.year]
-    /// The components `ago(_:in:)` and `until(_:in:)` read, largest first.
     private static let span: Set<Calendar.Component> = [.year, .month, .weekOfYear, .day, .hour, .minute, .second]
 }
 
 extension Date {
 
-    /// The whole years from this moment to `referenceDate`, as the components' `year`.
     public func age(at referenceDate: Date = Date(), in calendar: Calendar) -> DateComponents {
         calendar.dateComponents(Self.year, from: self, to: referenceDate)
     }
 
-    /// How long before `date` this moment is, in English: "3 days ago", "just now".
     public func ago(_ date: Date = Date(), in calendar: Calendar) -> String {
         let components = calendar.dateComponents(
             Self.span,
@@ -200,7 +183,6 @@ extension Date {
         return "just now"
     }
 
-    /// How long after `date` this moment is, in English: "in 3 days", "now".
     public func until(_ date: Date = Date(), in calendar: Calendar) -> String {
         let components = calendar.dateComponents(
             Self.span,
@@ -239,7 +221,6 @@ extension Date {
         return "now"
     }
 
-    /// The moment relative to `now`, in English: "now", "yesterday", "tomorrow", "3 days ago", "in 2 hours".
     public func relative(in calendar: Calendar, now: Date = Date()) -> String {
         if self.isToday(in: calendar) {
             if abs(self.timeIntervalSince(now)) < 60 {

@@ -4,9 +4,7 @@
     import Foundation_Extensions
     import Testing
 
-    /// Counted calls of the `Foundation.TimeInterval` extensions, which the generator's calls did not compile for.
     extension Allocations {
-        /// 1.5 hours.
         static let interval: Foundation.TimeInterval = 5400
 
         @Test

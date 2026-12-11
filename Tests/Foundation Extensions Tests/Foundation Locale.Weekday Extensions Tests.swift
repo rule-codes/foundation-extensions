@@ -23,7 +23,6 @@ extension `FoundationInternationalization Extensions Tests` {
 
         @Test
         func `The next weekday is the first one strictly after the moment, at its start`() throws {
-            // 2025-07-26 is a Saturday.
             let saturday = try #require(utc.date(from: DateComponents(year: 2025, month: 7, day: 26)))
 
             #expect(saturday.next(.saturday, in: utc) == utc.date(from: DateComponents(year: 2025, month: 8, day: 2)))

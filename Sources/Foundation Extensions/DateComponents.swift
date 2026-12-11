@@ -2,8 +2,6 @@ public import Foundation
 
 extension DateComponents {
 
-    /// The components the arithmetic below reads and writes: every component but the era, the calendar, the time
-    /// zone and the leap month.
     public static let all: Set<Calendar.Component> = [
         .nanosecond, .second, .minute, .hour,
         .day, .month, .year, .yearForWeekOfYear,
@@ -96,7 +94,6 @@ extension DateComponents {
 
 extension DateComponents {
 
-    /// Whether every component these components hold is the one `date` has in `calendar`.
     func agrees(with date: Date, in calendar: Calendar) -> Bool {
         func agrees(_ component: Calendar.Component, _ supplied: Int?) -> Bool {
             supplied.map { calendar.component(component, from: date) == $0 } ?? true

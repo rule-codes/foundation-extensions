@@ -2,7 +2,6 @@ public import Foundation
 
 extension Int {
 
-    /// Date components that hold this value for `component` and nothing else: `3.component(.weekOfYear)`.
     public func component(_ component: Calendar.Component) -> DateComponents {
         var components = DateComponents()
         components.setValue(self, for: component)

@@ -4,8 +4,6 @@
     import Foundation_Extensions
     import Testing
 
-    /// Counted calls of the `Calendar` extensions: their arguments are dates and calendars, which the generator
-    /// cannot build.
     extension Allocations {
         static let calendar: Calendar = {
             var calendar = Calendar(identifier: .gregorian)
@@ -14,9 +12,7 @@
         }()
         static let calendarIdentifier: Calendar.Identifier = .gregorian
         static let calendarTimeZone: TimeZone = TimeZone(identifier: "UTC") ?? .gmt
-        /// Monday 7 December 2026, 09:20 UTC.
         static let monday: Date = Date(timeIntervalSince1970: 1_796_635_200)
-        /// Monday 7 December 2026, 14:45 UTC.
         static let afternoon: Date = Date(timeIntervalSince1970: 1_796_654_700)
         static let friday: Locale.Weekday = .friday
 
@@ -40,7 +36,7 @@
             Self.record("Calendar.year(containing:)", expected: 0) { Benchmark.consume(Self.calendar.year(containing: Self.monday)) }
         }
 
-        /// A ceiling, not a count: Foundation makes a new calendar object for a calendar whose time zone is not the default (1 allocation); this call makes no other.
+        // CEILING: A ceiling, not a count: Foundation makes a new calendar object for a calendar whose time zone is not the default (1 allocation); this call makes no other.
         @Test
         func `Calendar.init(identifier:timeZone:) makes no allocation beyond Foundation's`() {
             Self.record("Calendar.init(identifier:timeZone:)", expected: 10) {

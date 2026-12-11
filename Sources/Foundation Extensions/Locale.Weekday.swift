@@ -2,8 +2,6 @@ public import Foundation
 
 extension Locale.Weekday {
 
-    /// The weekday as `Calendar` numbers it: Sunday is 1, Saturday 7; none for a weekday
-    /// Foundation adds after these seven.
     public var number: Int? {
         switch self {
         case .sunday: 1

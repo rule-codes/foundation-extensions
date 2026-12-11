@@ -18,7 +18,6 @@ extension Foundation.TimeInterval {
 
     public var weeks: Foundation.TimeInterval { self * .week }
 
-    /// The interval as a number of `unit`s: `5400.measured(in: .hour)` is 1.5.
     public func measured(in unit: Self) -> Double {
         self / unit
     }
