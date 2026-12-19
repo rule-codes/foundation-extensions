@@ -1,4 +1,4 @@
-#if os(macOS) && !DEBUG
+#if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Foundation
     import Foundation_Extensions
