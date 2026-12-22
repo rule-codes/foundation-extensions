@@ -28,23 +28,8 @@
         }
 
         @Test
-        func `Foundation.TimeInterval.minutes makes no allocation`() {
-            Self.record("Foundation.TimeInterval.minutes", expected: 0) { Benchmark.consume(Self.interval.minutes) }
-        }
-
-        @Test
         func `Foundation.TimeInterval.hours makes no allocation`() {
             Self.record("Foundation.TimeInterval.hours", expected: 0) { Benchmark.consume(Self.interval.hours) }
-        }
-
-        @Test
-        func `Foundation.TimeInterval.days makes no allocation`() {
-            Self.record("Foundation.TimeInterval.days", expected: 0) { Benchmark.consume(Self.interval.days) }
-        }
-
-        @Test
-        func `Foundation.TimeInterval.weeks makes no allocation`() {
-            Self.record("Foundation.TimeInterval.weeks", expected: 0) { Benchmark.consume(Self.interval.weeks) }
         }
 
         @Test

@@ -38,36 +38,6 @@
         }
 
         @Test
-        func `Date.isToday(in:) makes no allocation`() {
-            Self.record("Date.isToday(in:)", expected: 0) { Benchmark.consume(Self.monday.isToday(in: Self.calendar)) }
-        }
-
-        @Test
-        func `Date.isTomorrow(in:) makes no allocation`() {
-            Self.record("Date.isTomorrow(in:)", expected: 0) { Benchmark.consume(Self.monday.isTomorrow(in: Self.calendar)) }
-        }
-
-        @Test
-        func `Date.isYesterday(in:) makes no allocation`() {
-            Self.record("Date.isYesterday(in:)", expected: 0) { Benchmark.consume(Self.monday.isYesterday(in: Self.calendar)) }
-        }
-
-        @Test
-        func `Date.isThisWeek(in:) makes no allocation`() {
-            Self.record("Date.isThisWeek(in:)", expected: 0) { Benchmark.consume(Self.monday.isThisWeek(in: Self.calendar)) }
-        }
-
-        @Test
-        func `Date.isThisMonth(in:) makes no allocation`() {
-            Self.record("Date.isThisMonth(in:)", expected: 0) { Benchmark.consume(Self.monday.isThisMonth(in: Self.calendar)) }
-        }
-
-        @Test
-        func `Date.isThisYear(in:) makes no allocation`() {
-            Self.record("Date.isThisYear(in:)", expected: 0) { Benchmark.consume(Self.monday.isThisYear(in: Self.calendar)) }
-        }
-
-        @Test
         func `Date.isWeekend(in:) makes no allocation`() {
             Self.record("Date.isWeekend(in:)", expected: 0) { Benchmark.consume(Self.monday.isWeekend(in: Self.calendar)) }
         }
@@ -127,10 +97,5 @@
         }
 
         // CEILING: A ceiling, not a count: Foundation's Calendar.dateComponents(_:from:to:) makes 2 allocations on its own; this call makes no other.
-        @Test
-        func `Date.relative(in:now:) makes no allocation beyond Foundation's`() {
-            Self.record("Date.relative(in:now:)", expected: 10) { Benchmark.consume(Self.birth.relative(in: Self.calendar, now: Self.monday)) }
-        }
-
     }
 #endif

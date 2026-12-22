@@ -10,13 +10,7 @@ extension Foundation.TimeInterval {
 
     public static var week: Foundation.TimeInterval { 604800 }
 
-    public var minutes: Foundation.TimeInterval { self * .minute }
-
     public var hours: Foundation.TimeInterval { self * .hour }
-
-    public var days: Foundation.TimeInterval { self * .day }
-
-    public var weeks: Foundation.TimeInterval { self * .week }
 
     public func measured(in unit: Self) -> Double {
         self / unit

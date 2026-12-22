@@ -42,34 +42,6 @@ extension Date {
     public func isSameDay(as date: Date, in calendar: Calendar) -> Bool {
         calendar.isDate(self, inSameDayAs: date)
     }
-
-    public func isToday(in calendar: Calendar) -> Bool {
-        calendar.isDateInToday(self)
-    }
-
-    public func isTomorrow(in calendar: Calendar) -> Bool {
-        calendar.isDateInTomorrow(self)
-    }
-
-    public func isYesterday(in calendar: Calendar) -> Bool {
-        calendar.isDateInYesterday(self)
-    }
-
-    public func isThisWeek(in calendar: Calendar) -> Bool {
-        self.isIn(.weekOfYear, containing: Date(), in: calendar)
-    }
-
-    public func isThisMonth(in calendar: Calendar) -> Bool {
-        self.isIn(.month, containing: Date(), in: calendar)
-    }
-
-    public func isThisYear(in calendar: Calendar) -> Bool {
-        self.isIn(.year, containing: Date(), in: calendar)
-    }
-
-    private func isIn(_ component: Calendar.Component, containing date: Date, in calendar: Calendar) -> Bool {
-        calendar.dateInterval(of: component, for: date).map { $0.start <= self && self < $0.end } ?? false
-    }
 }
 
 extension Date {
@@ -219,25 +191,5 @@ extension Date {
         }
 
         return "now"
-    }
-
-    public func relative(in calendar: Calendar, now: Date = Date()) -> String {
-        if self.isToday(in: calendar) {
-            if abs(self.timeIntervalSince(now)) < 60 {
-                "now"
-            } else if self < now {
-                self.ago(now, in: calendar)
-            } else {
-                self.until(now, in: calendar)
-            }
-        } else if self.isYesterday(in: calendar) {
-            "yesterday"
-        } else if self.isTomorrow(in: calendar) {
-            "tomorrow"
-        } else if self < now {
-            self.ago(now, in: calendar)
-        } else {
-            self.until(now, in: calendar)
-        }
     }
 }
