@@ -10,9 +10,7 @@ extension Date {
             calendar.timeZone = timeZone
         }
 
-        guard let date = calendar.date(from: components) else { return nil }
-
-        guard components.agrees(with: date, in: calendar) else { return nil }
+        guard let date = calendar.date(from: components), components.agrees(with: date, in: calendar) else { return nil }
 
         self = date
     }
@@ -25,14 +23,14 @@ extension Date {
     }
 
     public func subtracting(_ components: DateComponents, in calendar: Calendar) -> Date? {
-        calendar.date(byAdding: components.negated(), to: self)
+        components.negated().flatMap { adding($0, in: calendar) }
     }
 }
 
 extension Date {
 
     public func isAfter(_ date: Date) -> Bool {
-        self > date
+        date.isBefore(self)
     }
 
     public func isBefore(_ date: Date) -> Bool {
@@ -51,12 +49,13 @@ extension Date {
     }
 
     public func workday(_ direction: Calendar.SearchDirection, in calendar: Calendar) -> Date? {
-        Self.skippingWeekend(from: self, by: direction == .backward ? -1 : 1, in: calendar)
-    }
-
-    private static func skippingWeekend(from date: Date, by step: Int, in calendar: Calendar) -> Date? {
-        guard calendar.isDateInWeekend(date) else { return date }
-        return calendar.date(byAdding: .day, value: step, to: date).flatMap { skippingWeekend(from: $0, by: step, in: calendar) }
+        let step = (direction == .backward ? -1 : 1).component(.day)
+        var day: Date? = self
+        for _ in 1...7 {
+            if let day, !day.isWeekend(in: calendar) { return day }
+            day = day?.adding(step, in: calendar)
+        }
+        return nil
     }
 }
 
@@ -67,40 +66,61 @@ extension Date {
     }
 
     public func previous(_ weekday: Locale.Weekday, in calendar: Calendar) -> Date? {
-        guard let number = weekday.number else { return nil }
-        return calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: self)).flatMap {
-            calendar.component(.weekday, from: $0) == number ? $0 : $0.previous(weekday, in: calendar)
+        var day: Date? = self
+        for _ in 1...7 {
+            day = day?.midnight(in: calendar).adding((-1).component(.day), in: calendar)
+            if let day, day.component(.weekday, in: calendar) == weekday.number { return day }
         }
+        return nil
     }
 }
 
 extension Date {
 
     public func days(to date: Date, in calendar: Calendar) -> DateComponents {
-        calendar.dateComponents(Self.day, from: calendar.startOfDay(for: self), to: calendar.startOfDay(for: date))
+        midnight(in: calendar).components(Self.day, to: date.midnight(in: calendar), in: calendar)
     }
 
     public func adding(workdays: some BinaryInteger, in calendar: Calendar) -> Date? {
-        Self.adding(workdays: Int(workdays), to: self, in: calendar)
-    }
-
-    private static func adding(workdays: Int, to date: Date, in calendar: Calendar) -> Date? {
-        guard workdays != 0 else { return date }
-        let step = workdays.signum()
-        return calendar.date(byAdding: .day, value: step, to: date).flatMap { next in
-            adding(workdays: workdays - (calendar.isDateInWeekend(next) ? 0 : step), to: next, in: calendar)
+        guard let count = Int(exactly: workdays)?.magnitude else { return nil }
+        let (step, direction): (Int, Calendar.SearchDirection) = workdays < 0 ? (-1, .backward) : (1, .forward)
+        var day = self
+        for _ in 0..<count {
+            let next = day.adding(step.component(.day), in: calendar)?.workday(direction, in: calendar)
+            guard let next, next != day else { return nil }
+            day = next
         }
+        return day
     }
 }
 
 extension Date {
 
     public func start(of component: Calendar.Component, in calendar: Calendar) -> Date? {
-        calendar.dateInterval(of: component, for: self)?.start
+        interval(of: component, in: calendar)?.start
     }
 
     public func end(of component: Calendar.Component, in calendar: Calendar) -> Date? {
-        calendar.dateInterval(of: component, for: self)?.end
+        interval(of: component, in: calendar)?.end
+    }
+}
+
+extension Date {
+
+    func component(_ component: Calendar.Component, in calendar: Calendar) -> Int {
+        calendar.component(component, from: self)
+    }
+
+    func components(_ components: Set<Calendar.Component>, to date: Date, in calendar: Calendar) -> DateComponents {
+        calendar.dateComponents(components, from: self, to: date)
+    }
+
+    func interval(of component: Calendar.Component, in calendar: Calendar) -> DateInterval? {
+        calendar.dateInterval(of: component, for: self)
+    }
+
+    private func midnight(in calendar: Calendar) -> Date {
+        calendar.startOfDay(for: self)
     }
 }
 
@@ -114,15 +134,11 @@ extension Date {
 extension Date {
 
     public func age(at referenceDate: Date = Date(), in calendar: Calendar) -> DateComponents {
-        calendar.dateComponents(Self.year, from: self, to: referenceDate)
+        components(Self.year, to: referenceDate, in: calendar)
     }
 
     public func ago(_ date: Date = Date(), in calendar: Calendar) -> String {
-        let components = calendar.dateComponents(
-            Self.span,
-            from: self,
-            to: date
-        )
+        let components = components(Self.span, to: date, in: calendar)
 
         if let years = components.year, years > 0 {
             return years == 1 ? "1 year ago" : "\(years) years ago"
@@ -156,11 +172,7 @@ extension Date {
     }
 
     public func until(_ date: Date = Date(), in calendar: Calendar) -> String {
-        let components = calendar.dateComponents(
-            Self.span,
-            from: date,
-            to: self
-        )
+        let components = date.components(Self.span, to: self, in: calendar)
 
         if let years = components.year, years > 0 {
             return years == 1 ? "in 1 year" : "in \(years) years"

@@ -9,18 +9,20 @@ extension `Foundation DateComponents Extensions Tests` {
     @Suite
     struct `Foundation DateComponents Extensions` {
 
+        let epoch = Date(timeIntervalSince1970: 0)
+
         @Test
-        func `negated reverses every component`() {
+        func `negated reverses every component`() throws {
             let forward = DateComponents(day: 3, hour: 4)
-            let backward = forward.negated()
+            let backward = try #require(forward.negated())
 
             #expect(backward.day == -3)
             #expect(backward.hour == -4)
         }
 
         @Test
-        func `adding combines two component sets`() {
-            let combined = 1.day.adding(2.hours, in: gregorian)
+        func `adding combines two component sets`() throws {
+            let combined = try #require(1.day.adding(2.hours, in: gregorian))
 
             #expect(combined.day == 1)
             #expect(combined.hour == 2)
@@ -28,7 +30,7 @@ extension `Foundation DateComponents Extensions Tests` {
 
         @Test
         func `subtracting removes a component set`() throws {
-            let difference = 2.component(.weekOfYear).subtracting(3.days, in: gregorian)
+            let difference = try #require(2.component(.weekOfYear).subtracting(3.days, in: gregorian))
 
             #expect(difference.weekOfYear == 1)
             #expect(difference.day == 4)
@@ -39,10 +41,31 @@ extension `Foundation DateComponents Extensions Tests` {
         }
 
         @Test
-        func `multiplied scales every component`() {
-            let scaled = 1.day.multiplied(by: 3, in: gregorian)
+        func `multiplied scales every component`() throws {
+            let scaled = try #require(1.day.multiplied(by: 3, in: gregorian))
 
             #expect(scaled.day == 3)
+        }
+
+        @Test
+        func `A component without a negation has no negated or subtracted result`() {
+            #expect(Int.min.days.negated() == nil)
+            #expect((Int.min + 1).days.negated() == nil)
+            #expect((Int.min + 2).days.negated()?.day == .max - 1)
+            #expect(1.day.subtracting(Int.min.days, in: gregorian, now: epoch) == nil)
+        }
+
+        @Test
+        func `A multiple that does not fit an integer is refused`() {
+            #expect(1.day.multiplied(by: UInt64.max, in: gregorian, now: epoch) == nil)
+            #expect((Int.max - 1).days.multiplied(by: 2, in: gregorian, now: epoch) == nil)
+            #expect(Int.min.days.multiplied(by: -1, in: gregorian, now: epoch) == nil)
+        }
+
+        @Test
+        func `A sum past the calendar's range is refused`() {
+            #expect(Int.min.component(.year).adding(1.day, in: gregorian, now: epoch) == nil)
+            #expect(1.day.adding(Int.min.component(.year), in: gregorian, now: epoch) == nil)
         }
 
         @Test
@@ -69,9 +92,19 @@ extension `Foundation DateComponents Extensions Tests` {
         }
 
         @Test
+        func `Calendar validation reads the components in their own time zone`() {
+            var components = DateComponents(year: 2025, month: 3, day: 30, hour: 2, minute: 30)
+            #expect(components.isValid(for: gregorian))
+
+            components.timeZone = TimeZone(identifier: "Europe/Amsterdam")
+            #expect(!components.isValid(for: gregorian))
+        }
+
+        @Test
         func `Offset-style components validate by range only`() {
 
             #expect(2.months.isValid(for: gregorian))
+            #expect(!13.months.isValid(for: gregorian))
         }
     }
 }

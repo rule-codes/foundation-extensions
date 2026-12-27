@@ -13,6 +13,7 @@ extension `Swift String Extensions Tests` {
             #expect("  call \n".trimmed == "call")
             #expect(String.trimmed("\t\n ").isEmpty)
             #expect("a b".trimmed == "a b")
+            #expect("".trimmed.isEmpty)
             #expect("\u{00A0}\u{2028}call\u{0085}".trimmed == "call")
         }
     }

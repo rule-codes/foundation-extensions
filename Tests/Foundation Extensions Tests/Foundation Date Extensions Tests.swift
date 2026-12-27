@@ -55,6 +55,14 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
         }
 
         @Test
+        func `Components with a time zone are read in that time zone`() throws {
+            let tokyo = TimeZone(identifier: "Asia/Tokyo")!
+            let midnight = try #require(Date(exactly: DateComponents(timeZone: tokyo, year: 2025, month: 7, day: 26), in: gregorian))
+
+            #expect(midnight == Date(exactly: DateComponents(year: 2025, month: 7, day: 25, hour: 15), in: gregorian))
+        }
+
+        @Test
         func `A leap day is accepted in a leap year`() {
             #expect(Date(exactly: DateComponents(year: 2024, month: 2, day: 29), in: gregorian) != nil)
         }
@@ -90,6 +98,11 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
         }
 
         @Test
+        func `Subtracting a component without a negation gives no date`() {
+            #expect(Date(timeIntervalSince1970: 0).subtracting(Int.min.days, in: gregorian) == nil)
+        }
+
+        @Test
         func `Adding a month crosses the year boundary`() throws {
             let december = try #require(Date(exactly: DateComponents(year: 2025, month: 12, day: 15), in: gregorian))
             let january = try #require(december.adding(1.month, in: gregorian))
@@ -110,6 +123,8 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
             #expect(later.isAfter(earlier))
             #expect(earlier.isBefore(later))
             #expect(!earlier.isAfter(later))
+            #expect(!earlier.isAfter(earlier))
+            #expect(!earlier.isBefore(earlier))
         }
 
         @Test
@@ -245,6 +260,12 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
 
             #expect(gregorian.component(.weekday, from: wednesday) == 4)
             #expect(wednesday < friday)
+            #expect(friday.previous(.friday, in: gregorian) == Date(exactly: DateComponents(year: 2025, month: 7, day: 18), in: gregorian))
+        }
+
+        @Test
+        func `A date before the calendar's first day has no previous weekday`() {
+            #expect(Date(timeIntervalSinceReferenceDate: -.infinity).previous(.friday, in: gregorian) == nil)
         }
     }
 
@@ -311,6 +332,28 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
 
             #expect(gregorian.component(.day, from: previousBusinessDay) == 25)
         }
+
+        @Test
+        func `Five thousand weeks of business days are as many whole weeks`() throws {
+            let friday = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 25), in: gregorian))
+
+            #expect(friday.adding(workdays: 25_000, in: gregorian) == friday.adding(35_000.days, in: gregorian))
+            #expect(friday.adding(workdays: 0, in: gregorian) == friday)
+        }
+
+        @Test
+        func `Business days past the calendar's last day give no date`() {
+            #expect(Date(timeIntervalSinceReferenceDate: .infinity).adding(workdays: 3, in: gregorian) == nil)
+            #expect(Date(timeIntervalSince1970: 0).adding(workdays: UInt64.max, in: gregorian) == nil)
+        }
+
+        @Test
+        func `A calendar that ends in a weekend has no workday after it`() {
+            var iranian = gregorian
+            iranian.locale = Locale(identifier: "fa_IR")
+
+            #expect(Date(timeIntervalSinceReferenceDate: .infinity).workday(.forward, in: iranian) == nil)
+        }
     }
 
     @Suite
@@ -324,20 +367,41 @@ extension `Foundation Date Extensions Tests`.`Foundation Date Extensions` {
             #expect(birth.age(at: reference, in: gregorian).year == 25)
         }
 
-        @Test
-        func `timeAgoSince describes the past`() throws {
-            let past = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 25), in: gregorian))
-            let now = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 26), in: gregorian))
+        static let descriptions: [(DateComponents, past: String, future: String)] = [
+            (DateComponents(second: 0), "just now", "now"),
+            (DateComponents(second: 1), "just now", "now"),
+            (DateComponents(second: 10), "just now", "now"),
+            (DateComponents(second: 11), "11 seconds ago", "in 11 seconds"),
+            (DateComponents(minute: 1), "1 minute ago", "in 1 minute"),
+            (DateComponents(minute: 2), "2 minutes ago", "in 2 minutes"),
+            (DateComponents(hour: 1), "1 hour ago", "in 1 hour"),
+            (DateComponents(hour: 23, minute: 59), "23 hours ago", "in 23 hours"),
+            (DateComponents(day: 1), "1 day ago", "in 1 day"),
+            (DateComponents(day: 6), "6 days ago", "in 6 days"),
+            (DateComponents(day: 7), "1 week ago", "in 1 week"),
+            (DateComponents(day: 15), "2 weeks ago", "in 2 weeks"),
+            (DateComponents(month: 1), "1 month ago", "in 1 month"),
+            (DateComponents(month: 11), "11 months ago", "in 11 months"),
+            (DateComponents(year: 1), "1 year ago", "in 1 year"),
+            (DateComponents(year: 2, month: 3), "2 years ago", "in 2 years"),
+        ]
 
-            #expect(past.ago(now, in: gregorian) == "1 day ago")
+        @Test(arguments: descriptions)
+        func `ago and until name the largest whole unit`(distance: DateComponents, past: String, future: String) throws {
+            let start = try #require(Date(exactly: DateComponents(year: 2025, month: 1, day: 1), in: gregorian))
+            let end = try #require(start.adding(distance, in: gregorian))
+
+            #expect(start.ago(end, in: gregorian) == past)
+            #expect(end.until(start, in: gregorian) == future)
         }
 
         @Test
-        func `timeUntil describes the future`() throws {
-            let future = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 27), in: gregorian))
-            let now = try #require(Date(exactly: DateComponents(year: 2025, month: 7, day: 26), in: gregorian))
+        func `A moment on the other side is described as now`() {
+            let earlier = Date(timeIntervalSince1970: 0)
+            let later = Date(timeIntervalSince1970: 100_000_000)
 
-            #expect(future.until(now, in: gregorian) == "in 1 day")
+            #expect(later.ago(earlier, in: gregorian) == "just now")
+            #expect(earlier.until(later, in: gregorian) == "now")
         }
     }
 }

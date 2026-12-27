@@ -19,8 +19,7 @@ extension Calendar {
     }
 
     private func period(_ component: Calendar.Component, containing date: Date) -> Range<Date>? {
-        guard let interval = dateInterval(of: component, for: date) else { return nil }
-        return interval.start..<interval.end
+        date.interval(of: component, in: self).map { $0.start..<$0.end }
     }
 }
 
@@ -35,11 +34,15 @@ extension Calendar {
 extension Calendar {
 
     public static func hour(after date: Date, in calendar: Calendar) -> Date? {
-        calendar.nextDate(after: date, matching: DateComponents(minute: 0), matchingPolicy: .nextTime)
+        calendar.first(matching: 0.component(.minute), after: date)
     }
 
     public func hour(after date: Date) -> Date? {
         Self.hour(after: date, in: self)
+    }
+
+    private func first(matching components: DateComponents, after date: Date) -> Date? {
+        nextDate(after: date, matching: components, matchingPolicy: .nextTime)
     }
 }
 
@@ -47,8 +50,8 @@ extension Calendar {
 
     public static func date(day: Date, time: Date, in calendar: Calendar) -> Date? {
         calendar.date(
-            bySettingHour: calendar.component(.hour, from: time),
-            minute: calendar.component(.minute, from: time),
+            bySettingHour: time.component(.hour, in: calendar),
+            minute: time.component(.minute, in: calendar),
             second: 0,
             of: day
         )
@@ -62,7 +65,7 @@ extension Calendar {
 extension Calendar {
 
     public static func next(_ weekday: Locale.Weekday, after date: Date, in calendar: Calendar) -> Date? {
-        weekday.number.flatMap { calendar.nextDate(after: date, matching: DateComponents(weekday: $0), matchingPolicy: .nextTime) }
+        weekday.number.flatMap { calendar.first(matching: $0.component(.weekday), after: date) }
     }
 
     public func next(_ weekday: Locale.Weekday, after date: Date) -> Date? {

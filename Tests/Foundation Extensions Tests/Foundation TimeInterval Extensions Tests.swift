@@ -32,5 +32,12 @@ extension `Foundation TimeInterval Extensions Tests` {
             #expect((-TimeInterval.day * 1.5).formattedDuration == "-1.5d")
             #expect((-TimeInterval.week * 2).formattedDuration == "-2.0w")
         }
+
+        @Test
+        func `A duration too long for one decimal is written as its number of weeks`() {
+            #expect(TimeInterval.infinity.formattedDuration == "infw")
+            #expect((TimeInterval.week * 1e20).formattedDuration == "1e+20w")
+            #expect((TimeInterval.week * 100_000_000_000_000.02).formattedDuration == "100000000000000.02w")
+        }
     }
 }

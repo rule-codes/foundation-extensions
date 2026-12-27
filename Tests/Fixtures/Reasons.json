@@ -1,0 +1,149 @@
+[
+  {
+    "place": "Sources/Foundation Extensions/Calendar.swift period range",
+    "digest": "aa6148cb66dd8653-10ad1855e0d23fae",
+    "claim": "safe",
+    "reason": "Both bounds come from one DateInterval, which `date.interval(of: component, in: self)` hands over unchanged. A DateInterval cannot be made with an end before its start: its initializers take a duration of at least 0, so `$0.start..<$0.end` never crosses.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Calendar.swift init unseen",
+    "digest": "8687800412f11263",
+    "claim": "safe",
+    "reason": "Calendar.init(identifier:) takes every case of Calendar.Identifier, and the parameter identifier is handed over as it came.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Calendar.swift first unseen",
+    "digest": "84df45c5cd36c020-218f08074405afcf",
+    "claim": "safe",
+    "reason": "nextDate(after:matching:matchingPolicy:) takes every date and every DateComponents and answers nil where nothing matches. The components hold one value: the minute 0, or a weekday from Locale.Weekday.number, 1 to 7.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Calendar.swift date unseen",
+    "digest": "55fc70f21a15cb2a",
+    "claim": "safe",
+    "reason": "date(bySettingHour:minute:second:of:) answers nil for a time the day does not have. The hour and the minute are read from a date by component(_:in:) with the same calendar, and the second is 0.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Date.swift init unseen",
+    "digest": "f6b8ba247333b608",
+    "claim": "safe",
+    "reason": "date(from:) takes every DateComponents and answers nil where they make no date; the guard returns nil then, and `components.isValid` before it has refused values out of range.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Date.swift adding unseen",
+    "digest": "ce180a4c0f3806f8",
+    "claim": "safe",
+    "reason": "date(byAdding:to:) takes every date and every value of each component, Int.min included, and answers nil or the calendar's last date for a result out of its range.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Date.swift isBefore unseen",
+    "digest": "94dcf40e01136638",
+    "claim": "safe",
+    "reason": "Date compares two stored numbers of seconds as Double does, which takes every value; not-a-number gives false.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Date.swift isSameDay unseen",
+    "digest": "156b516b91d15c91",
+    "claim": "safe",
+    "reason": "isDate(_:inSameDayAs:) takes every two dates and answers a Bool.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Date.swift isWeekend unseen",
+    "digest": "34a1d21a4d09e936",
+    "claim": "safe",
+    "reason": "isDateInWeekend(_:) takes every date and answers a Bool.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Date.swift component unseen",
+    "digest": "086a74e8fdd147cb-918c1deec3acafe7",
+    "claim": "safe",
+    "reason": "component(_:from:) takes every component and every date, one out of the calendar's range and not-a-number included, and answers an Int.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Date.swift components unseen",
+    "digest": "63915a3aff5d8f4d-09c6318171b220cc",
+    "claim": "safe",
+    "reason": "dateComponents(_:from:to:) takes every two dates in either order; the sets handed over are the constants day, year, span and DateComponents.all.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Date.swift interval unseen",
+    "digest": "78231df7f3b2eb6d-24671d0209c9222d",
+    "claim": "safe",
+    "reason": "dateInterval(of:for:) takes every component and every date and answers nil for a component that has no interval.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Date.swift midnight unseen",
+    "digest": "c77b24537bbaa4b4-711001810aac203f",
+    "claim": "safe",
+    "reason": "startOfDay(for:) takes every date, one out of the calendar's range included, and answers a date.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/DateComponents.swift replacingValues unseen",
+    "digest": "21d5585808bc68c5-fa97724ef167c4b6",
+    "claim": "safe",
+    "reason": "value(for:) takes every component and answers nil for one that is not set; the components are those of the constant DateComponents.all.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/DateComponents.swift replacingValues unseen",
+    "digest": "ad626f744994f824-fa97724ef167c4b6",
+    "claim": "safe",
+    "reason": "setValue(_:for:) takes every Int and stores it; the components are those of the constant DateComponents.all, each of which holds an integer.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/DateComponents.swift zero unseen",
+    "digest": "134407d41d8339d1",
+    "claim": "safe",
+    "reason": "DateComponents() takes no value and leaves every component unset.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Foundation.Data.swift append unseen",
+    "digest": "9383a3cbee7a842d",
+    "claim": "safe",
+    "reason": "append(contentsOf:) takes every collection of bytes, an empty one included; string.utf8 holds only bytes.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Foundation.Data.swift append unseen",
+    "digest": "3d80eca2df215afa",
+    "claim": "safe",
+    "reason": "data(using:) takes every string and every encoding and answers nil where the string has no form in it; the guard throws then.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Foundation.Data.swift append unseen",
+    "digest": "205cda93fb5f81cc",
+    "claim": "safe",
+    "reason": "CocoaError.init(_:) takes every code; the code is the constant fileWriteInapplicableStringEncoding.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Foundation.Data.swift append unseen",
+    "digest": "5f2f0b0eb7091367",
+    "claim": "safe",
+    "reason": "append(_:) takes every Data, an empty one included; data is what the guard above it bound.",
+    "writer": 9719
+  },
+  {
+    "place": "Sources/Foundation Extensions/Int.swift component unseen",
+    "digest": "80a8891504e53208",
+    "claim": "safe",
+    "reason": "setValue(_:for:) takes every Int and stores it, and does nothing for a component that holds no integer, such as the time zone.",
+    "writer": 9719
+  }
+]

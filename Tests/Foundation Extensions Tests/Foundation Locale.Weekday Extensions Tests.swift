@@ -17,8 +17,8 @@ extension `FoundationInternationalization Extensions Tests` {
 
         @Test
         func `A weekday numbers as Calendar does`() {
-            #expect(Locale.Weekday.sunday.number == 1)
-            #expect(Locale.Weekday.saturday.number == 7)
+            let week: [Locale.Weekday] = [.sunday, .monday, .tuesday, .wednesday, .thursday, .friday, .saturday]
+            #expect(week.map(\.number) == [1, 2, 3, 4, 5, 6, 7])
         }
 
         @Test

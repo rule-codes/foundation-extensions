@@ -33,9 +33,8 @@ extension Foundation.TimeInterval {
     private static func fixed(_ value: Double, fractionDigits: Int) -> String {
         let scale = fractionDigits == 0 ? 1.0 : 10.0
         let scaled = (value * scale).rounded(.toNearestOrEven)
-        guard scaled.isFinite, scaled.magnitude < 1e15 else { return "\(value)" }
-        guard fractionDigits > 0 else { return "\(Int(scaled))" }
-        let tenths = Int(scaled.magnitude)
-        return "\(scaled < 0 ? "-" : "")\(tenths / 10).\(tenths % 10)"
+        guard scaled.magnitude < 1e15, let whole = Int(exactly: scaled) else { return "\(value)" }
+        guard fractionDigits > 0 else { return "\(whole)" }
+        return "\(whole < 0 ? "-" : "")\(whole.magnitude / 10).\(whole.magnitude % 10)"
     }
 }

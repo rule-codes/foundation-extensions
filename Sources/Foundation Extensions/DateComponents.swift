@@ -12,47 +12,38 @@ extension DateComponents {
 
 extension DateComponents {
 
-    public func adding(_ other: DateComponents, in calendar: Calendar, now: Date = Date()) -> DateComponents {
-        guard let intermediateDate = calendar.date(byAdding: self, to: now),
-            let finalDate = calendar.date(byAdding: other, to: intermediateDate)
-        else {
-            return DateComponents()
-        }
-
-        return calendar.dateComponents(DateComponents.all, from: now, to: finalDate)
+    public func adding(_ other: DateComponents, in calendar: Calendar, now: Date = Date()) -> DateComponents? {
+        now.adding(self, in: calendar)
+            .flatMap { $0.adding(other, in: calendar) }
+            .map { now.components(DateComponents.all, to: $0, in: calendar) }
     }
 
-    public func subtracting(_ other: DateComponents, in calendar: Calendar, now: Date = Date()) -> DateComponents {
-        guard let date1 = calendar.date(byAdding: self, to: now),
-            let date2 = calendar.date(byAdding: other.negated(), to: date1)
-        else {
-            return DateComponents()
-        }
-        return calendar.dateComponents(DateComponents.all, from: now, to: date2)
+    public func subtracting(_ other: DateComponents, in calendar: Calendar, now: Date = Date()) -> DateComponents? {
+        other.negated().flatMap { adding($0, in: calendar, now: now) }
     }
 
-    public func multiplied(by factor: some BinaryInteger, in calendar: Calendar, now: Date = Date()) -> DateComponents {
-        var result = DateComponents()
-
-        for component in DateComponents.all {
-            if let value = self.value(for: component) {
-                result.setValue(value * Int(factor), for: component)
+    public func multiplied(by factor: some BinaryInteger, in calendar: Calendar, now: Date = Date()) -> DateComponents? {
+        Int(exactly: factor)
+            .flatMap { factor in
+                replacingValues(in: .zero) { value in
+                    let (product, overflow) = value.multipliedReportingOverflow(by: factor)
+                    return overflow ? nil : product
+                }
             }
-        }
-
-        guard let finalDate = calendar.date(byAdding: result, to: now) else {
-            return DateComponents()
-        }
-
-        return calendar.dateComponents(DateComponents.all, from: now, to: finalDate)
+            .flatMap { now.adding($0, in: calendar) }
+            .map { now.components(DateComponents.all, to: $0, in: calendar) }
     }
 
-    public func negated() -> DateComponents {
-        var result = self
+    public func negated() -> DateComponents? {
+        replacingValues(in: self) { value in value == .min ? nil : -value }
+    }
+
+    private func replacingValues(in components: DateComponents, _ transform: (Int) -> Int?) -> DateComponents? {
+        var result = components
         for component in DateComponents.all {
-            if let value = self.value(for: component) {
-                result.setValue(-value, for: component)
-            }
+            guard let value = value(for: component) else { continue }
+            guard let replacement = transform(value), replacement != .max else { return nil }
+            result.setValue(replacement, for: component)
         }
         return result
     }
@@ -75,20 +66,8 @@ extension DateComponents {
     }
 
     public func isValid(for calendar: Calendar) -> Bool {
-        guard self.isValid else { return false }
-
-        guard self.year != nil || self.yearForWeekOfYear != nil else {
-            return true
-        }
-
-        var calendar = calendar
-        if let timeZone = self.timeZone {
-            calendar.timeZone = timeZone
-        }
-
-        guard let date = calendar.date(from: self) else { return false }
-
-        return self.agrees(with: date, in: calendar)
+        guard self.year != nil || self.yearForWeekOfYear != nil else { return self.isValid }
+        return Date(exactly: self, in: calendar) != nil
     }
 }
 
@@ -96,7 +75,7 @@ extension DateComponents {
 
     func agrees(with date: Date, in calendar: Calendar) -> Bool {
         func agrees(_ component: Calendar.Component, _ supplied: Int?) -> Bool {
-            supplied.map { calendar.component(component, from: date) == $0 } ?? true
+            supplied.map { date.component(component, in: calendar) == $0 } ?? true
         }
         return agrees(.era, self.era) && agrees(.year, self.year) && agrees(.month, self.month)
             && agrees(.day, self.day) && agrees(.hour, self.hour) && agrees(.minute, self.minute)
